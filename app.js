@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const editor = document.getElementById('logo-editor');
     const programSelect = document.getElementById('program-select');
     const statusDisplay = document.getElementById('status-display');
+    const output = document.getElementById('output');
     const turtleOpts = document.querySelectorAll('.turtle-opt');
     const helpBtn = document.getElementById('help-btn');
     const helpModal = document.getElementById('help-modal');
@@ -29,7 +30,42 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', resizeCanvas);
 
     const turtle = new Turtle(canvas, overlayCanvas);
-    const interpreter = new Interpreter(turtle);
+    const interpreter = new Interpreter(turtle, text => showOutput(text));
+
+    // PRINT results and error messages appear in the output box
+    function showOutput(text, isError = false) {
+        const line = document.createElement('div');
+        line.textContent = text;
+        if (isError) line.className = 'output-error';
+        output.appendChild(line);
+        output.classList.remove('hidden');
+        output.scrollTop = output.scrollHeight;
+    }
+
+    function clearOutput() {
+        output.textContent = '';
+        output.classList.add('hidden');
+    }
+
+    async function runProgram(code, startMessage, finishMessage) {
+        clearOutput();
+        statusDisplay.textContent = startMessage;
+        runBtn.disabled = true;
+        try {
+            await interpreter.run(code);
+            statusDisplay.textContent = finishMessage;
+        } catch (err) {
+            if (err instanceof LogoError) {
+                showOutput(err.message, true);
+            } else {
+                console.error(err);
+                showOutput('Something went wrong.', true);
+            }
+            statusDisplay.textContent = 'Oops! Check the message.';
+        } finally {
+            runBtn.disabled = false;
+        }
+    }
 
     // Help Modal Logic
     helpBtn.addEventListener('click', () => {
@@ -57,17 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
             editor.dispatchEvent(new Event('input')); // Update highlighting
 
             // 4. Auto-run
-            statusDisplay.textContent = `Inspiring ${card.querySelector('h4').textContent} is starting!`;
-            runBtn.disabled = true;
-            try {
-                await interpreter.run(code);
-                statusDisplay.textContent = `${card.querySelector('h4').textContent} finished!`;
-            } catch (err) {
-                console.error(err);
-                statusDisplay.textContent = 'Oops! Try again.';
-            } finally {
-                runBtn.disabled = false;
-            }
+            const title = card.querySelector('h4').textContent;
+            await runProgram(code, `Inspiring ${title} is starting!`, `${title} finished!`);
         });
     });
 
@@ -100,20 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    runBtn.addEventListener('click', async () => {
-        const code = editor.value;
-        statusDisplay.textContent = 'Turtle is running...';
-        runBtn.disabled = true;
-
-        try {
-            await interpreter.run(code);
-            statusDisplay.textContent = 'Turtle is finished!';
-        } catch (err) {
-            console.error(err);
-            statusDisplay.textContent = 'Oops! Something went wrong.';
-        } finally {
-            runBtn.disabled = false;
-        }
+    runBtn.addEventListener('click', () => {
+        runProgram(editor.value, 'Turtle is running...', 'Turtle is finished!');
     });
 
     saveBtn.addEventListener('click', () => {
@@ -155,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resetBtn.addEventListener('click', () => {
         turtle.reset();
+        clearOutput();
         statusDisplay.textContent = 'Canvas cleared!';
     });
 
@@ -175,11 +191,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Default example
     if (editor.value === '') {
-        editor.value = `DEF SQUARE
-  REPEAT 4 [ FD 100 RT 90 ]
+        editor.value = `TO SQUARE :SIZE
+  REPEAT 4 [FD :SIZE RT 90]
 END
 
-SQUARE`;
+SQUARE 100`;
         editor.dispatchEvent(new Event('input'));
     }
 });

@@ -32,6 +32,8 @@
                 <textarea id="logo-editor" spellcheck="false" placeholder="Type your Logo code here..."></textarea>
             </div>
 
+            <div id="output" class="hidden" role="log" aria-live="polite"></div>
+
             <div class="controls">
                 <button id="run-btn" class="btn btn-run">🚀 Run Code</button>
                 <button id="save-btn" class="btn btn-save">💾 Save Project</button>
@@ -47,6 +49,44 @@
                     <h2>🐢 Logo Learning Guide</h2>
                 </div>
                 <div class="modal-body">
+                    <section class="tutorial-section">
+                        <h3>🎬 Video Tutorials</h3>
+                        <div class="tutorials-grid">
+                            <a class="tutorial-card" target="_blank" rel="noopener noreferrer"
+                                href="https://www.youtube.com/watch?v=-NKs3i7_Fok&amp;list=PLam3SnfCDnrg&amp;index=1">
+                                <h4>1. Meet the Turtle</h4>
+                                <p>Commands and angles.</p>
+                            </a>
+                            <a class="tutorial-card" target="_blank" rel="noopener noreferrer"
+                                href="https://www.youtube.com/watch?v=XgADyU9qnnM&amp;list=PLam3SnfCDnrg&amp;index=2">
+                                <h4>2. REPEAT and Loops</h4>
+                                <p>Draw a square in one line.</p>
+                            </a>
+                            <a class="tutorial-card" target="_blank" rel="noopener noreferrer"
+                                href="https://www.youtube.com/watch?v=A49SlIG-c0s&amp;list=PLam3SnfCDnrg&amp;index=3">
+                                <h4>3. Write Your Name</h4>
+                                <p>Pen up and pen down.</p>
+                            </a>
+                            <a class="tutorial-card" target="_blank" rel="noopener noreferrer"
+                                href="https://www.youtube.com/watch?v=qAe_grliHF4&amp;list=PLam3SnfCDnrg&amp;index=4">
+                                <h4>4. Functions</h4>
+                                <p>Teach the turtle new words.</p>
+                            </a>
+                            <a class="tutorial-card" target="_blank" rel="noopener noreferrer"
+                                href="https://www.youtube.com/watch?v=RrFs8MOHZy4&amp;list=PLam3SnfCDnrg&amp;index=5">
+                                <h4>5. Variables</h4>
+                                <p>Teach the turtle to remember.</p>
+                            </a>
+                            <a class="tutorial-card" target="_blank" rel="noopener noreferrer"
+                                href="https://www.youtube.com/watch?v=kzW5yF5sVYk&amp;list=PLam3SnfCDnrg&amp;index=6">
+                                <h4>6. IF and IFELSE</h4>
+                                <p>Help the turtle decide.</p>
+                            </a>
+                        </div>
+                        <a href="https://www.youtube.com/playlist?list=PLam3SnfCDnrg" target="_blank"
+                            rel="noopener noreferrer" class="btn btn-run tutorial-link">▶️ Watch the Whole Playlist</a>
+                    </section>
+
                     <section class="help-section">
                         <h3>📜 Basic Commands</h3>
                         <div class="command-grid">
@@ -55,8 +95,16 @@
                             <div class="command-item"><code>RT 90</code> Right</div>
                             <div class="command-item"><code>LT 45</code> Left</div>
                             <div class="command-item"><code>REPEAT 4 [ ... ]</code> Loop</div>
-                            <div class="command-item"><code>DEF NAME ... END</code> Save Function</div>
-                            <div class="command-item"><code>VAR X 10</code> Variables</div>
+                            <div class="command-item"><code>TO SQUARE ... END</code> Teach a New Word</div>
+                            <div class="command-item"><code>TO BOX :SIZE ... END</code> New Word with an Input</div>
+                            <div class="command-item"><code>MAKE &quot;X 10</code> Save a Value</div>
+                            <div class="command-item"><code>FD :X</code> Use a Value</div>
+                            <div class="command-item"><code>MAKE &quot;X :X + 5</code> Math: + - * / ( )</div>
+                            <div class="command-item"><code>PRINT :X</code> Show a Value</div>
+                            <div class="command-item"><code>IF :X &gt; 3 [ ... ]</code> Decide</div>
+                            <div class="command-item"><code>IFELSE :X = 3 [ ... ] [ ... ]</code> Choose One</div>
+                            <div class="command-item"><code>REPCOUNT</code> Loop Number</div>
+                            <div class="command-item"><code>STOP</code> Leave a Word Early</div>
                             <div class="command-item"><code>PU/PD</code> Pen Up/Dn</div>
                             <div class="command-item"><code>CS</code> Clear Screen</div>
                             <div class="command-item"><code>SETCOLOR red</code> Color</div>
@@ -79,9 +127,19 @@
                                 <p>Many squares make a flower!</p>
                             </div>
                             <div class="sample-card"
-                                data-code="DEF TRIANGLE REPEAT 3 [ FD 100 RT 120 ] END\nREPEAT 12 [ TRIANGLE RT 30 ]">
+                                data-code="TO TRIANGLE\n  REPEAT 3 [FD 100 RT 120]\nEND\n\nREPEAT 12 [TRIANGLE RT 30]">
                                 <h4>Spinning Triangles</h4>
                                 <p>Using functions for art.</p>
+                            </div>
+                            <div class="sample-card"
+                                data-code="MAKE &quot;SIDE 5\nREPEAT 40 [\n  FD :SIDE\n  RT 90\n  MAKE &quot;SIDE :SIDE + 5\n]">
+                                <h4>Square Spiral</h4>
+                                <p>A variable that keeps growing.</p>
+                            </div>
+                            <div class="sample-card"
+                                data-code="TO TREE :SIZE\n  IF :SIZE &lt; 8 [STOP]\n  FD :SIZE\n  LT 30\n  TREE :SIZE * 0.7\n  RT 60\n  TREE :SIZE * 0.7\n  LT 30\n  BK :SIZE\nEND\n\nTREE 70">
+                                <h4>Tree</h4>
+                                <p>A word that uses itself!</p>
                             </div>
                         </div>
                     </section>
