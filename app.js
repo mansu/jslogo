@@ -89,8 +89,9 @@ document.addEventListener('DOMContentLoaded', () => {
             turtle.reset();
 
             // 3. Update editor
-            editor.value = code;
-            editor.dispatchEvent(new Event('input')); // Update highlighting
+            // Leave the open project, so editing the sample can't overwrite it
+            selectProject('default');
+            loadIntoEditor(code);
 
             // 4. Auto-run
             const title = card.querySelector('h4').textContent;
@@ -115,9 +116,51 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial state
     turtle.reset();
 
+    // Auto-save: typing saves to the open project, or to a draft when the
+    // project has no name yet ("New Project").
+    let isLoading = false;
+
+    function getProjects() {
+        return JSON.parse(localStorage.getItem('logo_projects') || '{}');
+    }
+
+    function saveProject(name, code) {
+        const saved = getProjects();
+        saved[name] = code;
+        localStorage.setItem('logo_projects', JSON.stringify(saved));
+    }
+
+    // Remembers which project is open, so a refresh brings it back
+    function selectProject(name) {
+        programSelect.value = name;
+        localStorage.setItem('logo_current', name);
+    }
+
+    // Puts code in the editor without auto-saving it
+    function loadIntoEditor(code) {
+        isLoading = true;
+        editor.value = code;
+        editor.dispatchEvent(new Event('input')); // Update highlighting
+        isLoading = false;
+    }
+
+    editor.addEventListener('input', () => {
+        if (isLoading) return;
+        const name = programSelect.value;
+        if (name === 'default') {
+            localStorage.setItem('logo_draft', editor.value);
+        } else {
+            saveProject(name, editor.value);
+        }
+        // Don't cover up the status of a running program
+        if (!runBtn.disabled) {
+            statusDisplay.textContent = name === 'default' ? 'Auto-saved!' : `Auto-saved "${name}"!`;
+        }
+    });
+
     // Load saved programs from localStorage
     function loadSavedPrograms() {
-        const saved = JSON.parse(localStorage.getItem('logo_projects') || '{}');
+        const saved = getProjects();
         programSelect.innerHTML = '<option value="default">New Project</option>';
         for (const name in saved) {
             const option = document.createElement('option');
@@ -142,11 +185,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     confirmSaveBtn.addEventListener('click', () => {
         const name = projectNameInput.value.trim() || 'My Masterpiece';
-        const saved = JSON.parse(localStorage.getItem('logo_projects') || '{}');
-        saved[name] = editor.value;
-        localStorage.setItem('logo_projects', JSON.stringify(saved));
+        saveProject(name, editor.value);
+        // The draft now has a name, so New Project can start empty again
+        if (localStorage.getItem('logo_draft') === editor.value) {
+            localStorage.removeItem('logo_draft');
+        }
         loadSavedPrograms();
-        programSelect.value = name;
+        selectProject(name);
         statusDisplay.textContent = `Saved "${name}"!`;
         saveModal.style.display = 'none';
         projectNameInput.value = '';
@@ -174,28 +219,26 @@ document.addEventListener('DOMContentLoaded', () => {
         statusDisplay.textContent = 'Canvas cleared!';
     });
 
-    programSelect.addEventListener('change', () => {
-        const name = programSelect.value;
-        if (name === 'default') {
-            editor.value = '';
-        } else {
-            const saved = JSON.parse(localStorage.getItem('logo_projects') || '{}');
-            editor.value = saved[name] || '';
-        }
-        // Force highlight update
-        editor.dispatchEvent(new Event('input'));
-    });
+    function openProject(name) {
+        selectProject(name);
+        loadIntoEditor(name === 'default'
+            ? localStorage.getItem('logo_draft') || ''
+            : getProjects()[name] || '');
+    }
 
-    // Initialize
+    programSelect.addEventListener('change', () => openProject(programSelect.value));
+
+    // Initialize: reopen whatever was open last time
     loadSavedPrograms();
+    const lastProject = localStorage.getItem('logo_current');
+    openProject(lastProject in getProjects() ? lastProject : 'default');
 
     // Default example
-    if (editor.value === '') {
-        editor.value = `TO SQUARE :SIZE
+    if (editor.value === '' && programSelect.value === 'default') {
+        loadIntoEditor(`TO SQUARE :SIZE
   REPEAT 4 [FD :SIZE RT 90]
 END
 
-SQUARE 100`;
-        editor.dispatchEvent(new Event('input'));
+SQUARE 100`);
     }
 });
