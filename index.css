@@ -367,6 +367,20 @@ header h1 {
     text-decoration: none;
 }
 
+.topic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.2rem 0 0.6rem;
+}
+
+.topic-video {
+    color: var(--primary-color);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
 .command-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
